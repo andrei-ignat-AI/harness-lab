@@ -1,0 +1,451 @@
+{
+  "model": "claude-haiku-5-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "what does firmware/main/app_main.cpp do? answer in two sentences. dont change files",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "content": [],
+      "output_config": {
+        "effort": "medium"
+      }
+    }
+  ],
+  "max_tokens": 128000,
+  "stream": true,
+  "betas": [
+    "mid-conversation-output-config-2026-07-01",
+    "thinking-binding-controls-2026-08-01",
+    "inline-tools-2026-09-15",
+    "message-threads-2026-08-12"
+  ],
+  "system": [
+    {
+      "type": "text",
+      "text": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>frontend-design</name>\n    <description>Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples include websites, landing pages, dashboards, React components, HTML/CSS layouts, or when styling/beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.</description>\n    <location>/Users/_iggnat_/.agents/skills/frontend-design/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-digital-filter-design</name>\n    <description>Designs and validates digital filters in MATLAB. Use when cleaning up noisy signals, removing interference, filtering signals, designing FIR/IIR filters (lowpass/highpass/bandpass/bandstop/notch), or comparing filters in Filter Analyzer.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-digital-filter-design/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-live-script</name>\n    <description>Create MATLAB plain text Live Scripts (.m files) following specific formatting rules. Use when generating MATLAB scripts, educational MATLAB content, Live Scripts, or when the user requests .m files with rich text formatting.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-live-script/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-performance-optimizer</name>\n    <description>Optimize MATLAB code for better performance through vectorization, memory management, and profiling. Use when user requests optimization, mentions slow code, performance issues, speed improvements, or asks to make code faster or more efficient.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-performance-optimizer/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-test-creator</name>\n    <description>Create comprehensive MATLAB unit tests using the MATLAB Testing Framework. Use when generating test files, test cases, unit tests, or when the user requests testing for MATLAB code, functions, or classes.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-test-creator/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-test-execution</name>\n    <description>Run MATLAB tests, analyze results, collect code coverage, and set up CI/CD pipelines. Use when executing tests, filtering test suites, debugging test failures, generating coverage reports, or configuring buildtool and CI systems for MATLAB projects.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-test-execution/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-uihtml-app-builder</name>\n    <description>Build interactive web applications using HTML/JavaScript interfaces with MATLAB computational backends via the uihtml component. Use when creating HTML-based MATLAB apps, JavaScript MATLAB interfaces, web UIs with MATLAB, interactive MATLAB GUIs, or when user mentions uihtml, HTML, JavaScript, web apps, or web interfaces.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-uihtml-app-builder/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pptx</name>\n    <description>Use this skill any time a .pptx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates, layouts, speaker notes, or comments. Trigger whenever the user mentions &quot;deck,&quot; &quot;slides,&quot; &quot;presentation,&quot; or references a .pptx filename, regardless of what they plan to do with the content afterward. If a .pptx file needs to be opened, created, or touched, use this skill.</description>\n    <location>/Users/_iggnat_/.agents/skills/pptx/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>\n\n<cwd>\n/Users/_iggnat_/Documents/GitHub/harness-lab/testbed\n</cwd>",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "read",
+      "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "offset",
+          "limit"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to read (relative or absolute)"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Line number to start reading from (1-indexed)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Maximum number of lines to read"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "bash",
+      "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "command",
+          "timeout"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command to execute"
+          },
+          "timeout": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Timeout in seconds (optional, no default timeout)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit",
+      "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "edits"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to edit (relative or absolute)"
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "oldText",
+                "newText"
+              ],
+              "properties": {
+                "oldText": {
+                  "type": "string",
+                  "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                },
+                "newText": {
+                  "type": "string",
+                  "description": "Replacement text for this targeted edit."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "write",
+      "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to write (relative or absolute)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Content to write to the file"
+          }
+        },
+        "additionalProperties": false
+      },
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "name": "__pi_deferred_placeholder__",
+      "description": "Reserved placeholder. Never available. Never call this.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "defer_loading": true
+    }
+  ],
+  "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+      "prefix_mismatch_behavior": "drop_block"
+    }
+  },
+  "output_config": {
+    "effort": "low"
+  }
+}
+
+[200] {"accept-encoding":"gzip, identity","anthropic-organization-id":"<redacted>","anthropic-ratelimit-input-tokens-limit":"2000000","anthropic-ratelimit-input-tokens-remaining":"1998000","anthropic-ratelimit-input-tokens-reset":"2026-12-03T17:47:03Z","anthropic-ratelimit-output-tokens-limit":"400000","anthropic-ratelimit-output-tokens-remaining":"400000","anthropic-ratelimit-output-tokens-reset":"2026-12-03T17:47:03Z","anthropic-ratelimit-requests-limit":"4000","anthropic-ratelimit-requests-remaining":"3999","anthropic-ratelimit-requests-reset":"2026-12-03T17:47:03Z","anthropic-ratelimit-tokens-limit":"2400000","anthropic-ratelimit-tokens-remaining":"2398000","anthropic-ratelimit-tokens-reset":"2026-12-03T17:47:03Z","anthropic-workspace-id":"wrkspc_01WXUGeYmwmqmoLXzjXcTueP","cache-control":"no-cache","cf-cache-status":"DYNAMIC","cf-ray":"a64464f0bc348069-AMS","connection":"keep-alive","content-encoding":"gzip","content-security-policy":"default-src 'none'; frame-ancestors 'none'","content-type":"text/event-stream; charset=utf-8","date":"Thu, 03 Dec 2026 17:47:04 GMT","request-id":"req_011ChfDDEyKZsD6Kspz738ma","server":"cloudflare","server-timing":"x-originResponse;dur=444","strict-transport-security":"max-age=31536000; includeSubDomains; preload","traceresponse":"00-902ddb63a5f31f5c53f0f700aa1e763e-310f3ef5d261f4a3-01","transfer-encoding":"chunked","vary":"Accept-Encoding","x-robots-tag":"none"}
+
+{
+  "model": "claude-haiku-5-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "what does firmware/main/app_main.cpp do? answer in two sentences. dont change files"
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "content": [],
+      "output_config": {
+        "effort": "medium"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01K4ccPYYxiQwDGtkMiWBTLL",
+          "name": "read",
+          "input": {
+            "path": "firmware/main/app_main.cpp",
+            "offset": null,
+            "limit": null
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01K4ccPYYxiQwDGtkMiWBTLL",
+          "content": "#include \"csi_app.h\"\n#include \"pedestrian_detect.hpp\"\n#include \"who_detect_app.hpp\"\n\n#include \"esp_log.h\"\n#include \"nvs_flash.h\"\n#include \"esp_netif.h\"\n#include \"esp_event.h\"\n#include \"protocol_examples_common.h\" // for example_connect()\n#include \"ping/ping_sock.h\"          // for wifi_ping_router_start()\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n#include \"esp_heap_caps.h\"\n\n#include <sys/time.h>\n#include <time.h>\n#include <string.h>  \n\nusing namespace who::cam;\nusing namespace who::lcd;\nusing namespace who::app;\n\nstatic const char* MEMTAG = \"MEMLOG\";\n\n// forward declaration of the ping helper in csi_app.c\nextern \"C\" esp_err_t wifi_ping_router_start(void);\n\n// helper to convert month string to an integer for rtc setup\nstatic int month_str_to_int(const char *m) {\n    if      (!strcmp(m,\"Jan\")) return 1;\n    else if (!strcmp(m,\"Feb\")) return 2;\n    else if (!strcmp(m,\"Mar\")) return 3;\n    else if (!strcmp(m,\"Apr\")) return 4;\n    else if (!strcmp(m,\"May\")) return 5;\n    else if (!strcmp(m,\"Jun\")) return 6;\n    else if (!strcmp(m,\"Jul\")) return 7;\n    else if (!strcmp(m,\"Aug\")) return 8;\n    else if (!strcmp(m,\"Sep\")) return 9;\n    else if (!strcmp(m,\"Oct\")) return 10;\n    else if (!strcmp(m,\"Nov\")) return 11;\n    else if (!strcmp(m,\"Dec\")) return 12;\n    return 0;\n}\n\n/** initialize rtc from compile date/time. */\n// this ensures the timestamps in the csv files are somewhat accurate on boot\nstatic void set_build_datetime()\n{\n    struct tm t;\n    memset(&t, 0, sizeof(t));\n    char month[4];\n    int day, year, hour, min, sec;\n    sscanf(__DATE__, \"%3s %d %d\", month, &day, &year);\n    sscanf(__TIME__, \"%d:%d:%d\", &hour, &min, &sec);\n    t.tm_year = year - 1900;\n    t.tm_mon  = month_str_to_int(month) - 1;\n    t.tm_mday = day;\n    t.tm_hour = hour;\n    t.tm_min  = min;\n    t.tm_sec  = sec;\n    time_t tt = mktime(&t);\n    timeval tv = { .tv_sec = tt, .tv_usec = 0 };\n    settimeofday(&tv, NULL);\n    // central european time\n    setenv(\"TZ\",\"CET-1CEST,M3.5.0/2,M10.5.0/3\",1);\n    tzset();\n    ESP_LOGI(\"RTC\",\"RTC set to %04d-%02d-%02d %02d:%02d:%02d\",\n             t.tm_year+1900, t.tm_mon+1, t.tm_mday,\n             t.tm_hour, t.tm_min, t.tm_sec);\n}\n\n// csi + sd writer task runs entirely on core 1\n// this separates it from the camera and detection logic on core 0\nstatic void csi_task(void*)\n{\n    // mount sd card and start csi collection\n    ESP_ERROR_CHECK(csi_start());\n\n    // periodically flush data to the sd card and blink led\n    while (true) {\n        vTaskDelay(pdMS_TO_TICKS(10 * 1000));\n        csi_flush();\n    #if CONFIG_IDF_TARGET_ESP32S3\n        static bool led = false;\n        led = !led;\n        bsp_led_set(BSP_LED_GREEN, led);\n    #endif\n    }\n}\n\n// control logs from various components\nstatic void __attribute__((constructor)) init_log_levels()\n{\n    esp_log_level_set(\"*\",               ESP_LOG_WARN);\n    esp_log_level_set(\"example_connect\", ESP_LOG_INFO);\n    esp_log_level_set(\"csi_recv_router\", ESP_LOG_INFO);\n    esp_log_level_set(\"ping_sock\",       ESP_LOG_WARN);\n}\n\nextern \"C\" void app_main()\n{\n    // set the internal clock on boot\n    set_build_datetime();\n\n  #if CONFIG_IDF_TARGET_ESP32S3\n    // initialize on-board leds\n    ESP_ERROR_CHECK(bsp_leds_init());\n    ESP_ERROR_CHECK(bsp_led_set(BSP_LED_GREEN,false));\n  #endif\n\n    //\n    // 1) set up wi-fi (nvs, netif, event loop, example_connect)\n    //\n    ESP_ERROR_CHECK(nvs_flash_init());\n    ESP_ERROR_CHECK(esp_netif_init());\n    ESP_ERROR_CHECK(esp_event_loop_create_default());\n    // this connects to the ssid/password from menuconfig\n    ESP_ERROR_CHECK(example_connect());\n\n    // give all heap-hungry subsystems (wi-fi driver, lwip, camera, sd) 3 s to finish\n    vTaskDelay(pdMS_TO_TICKS(3000));\n\n    // 2) launch ping session exactly once, on core 0\n    // this generates constant traffic, which makes the router send csi data\n    // it's deferred to avoid startup memory issues that caused ping_sock errors\n    esp_err_t ping_err = wifi_ping_router_start();\n    if (ping_err != ESP_OK) {\n        ESP_LOGW(\"csi_recv_router\",\n                 \"ping start failed after heap settle: %s\",\n                 esp_err_to_name(ping_err));\n    }\n\n    //\n    // 3) camera + detector init (from the original pedestrian_detect example)\n    //\n  #if CONFIG_IDF_TARGET_ESP32P4\n    auto cam = new WhoP4Cam(VIDEO_PIX_FMT_RGB565,3,\n                            V4L2_MEMORY_USERPTR,true);\n  #elif CONFIG_IDF_TARGET_ESP32S3\n    auto cam = new WhoS3Cam(PIXFORMAT_RGB565,\n                            FRAMESIZE_240X240,2,true);\n  #endif\n    auto lcd    = new WhoLCD();\n    auto model  = new PedestrianDetect();\n    auto detect = new WhoDetectAppLCD({{255,0,0}});\n    detect->set_cam(cam);\n    detect->set_lcd(lcd);\n    detect->set_model(model);\n    detect->set_fps(10.0f);\n\n    //\n    // 4) kick off csi on core 1 (handles csi_start, writer, sd rollover, etc.)\n    //\n    xTaskCreatePinnedToCore(\n        csi_task, \"csi\", 4*1024, nullptr,\n        tskIDLE_PRIORITY+1, nullptr, 1\n    );\n\n    //\n    // 5) enter the detection loop (this blocks and runs forever on core 0)\n    //\n    detect->run();\n}",
+          "is_error": false,
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "content": [],
+      "output_config": {
+        "effort": "medium"
+      }
+    }
+  ],
+  "max_tokens": 128000,
+  "stream": true,
+  "betas": [
+    "mid-conversation-output-config-2026-07-01",
+    "thinking-binding-controls-2026-08-01",
+    "inline-tools-2026-09-15",
+    "message-threads-2026-08-12"
+  ],
+  "system": [
+    {
+      "type": "text",
+      "text": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>frontend-design</name>\n    <description>Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples include websites, landing pages, dashboards, React components, HTML/CSS layouts, or when styling/beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.</description>\n    <location>/Users/_iggnat_/.agents/skills/frontend-design/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-digital-filter-design</name>\n    <description>Designs and validates digital filters in MATLAB. Use when cleaning up noisy signals, removing interference, filtering signals, designing FIR/IIR filters (lowpass/highpass/bandpass/bandstop/notch), or comparing filters in Filter Analyzer.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-digital-filter-design/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-live-script</name>\n    <description>Create MATLAB plain text Live Scripts (.m files) following specific formatting rules. Use when generating MATLAB scripts, educational MATLAB content, Live Scripts, or when the user requests .m files with rich text formatting.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-live-script/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-performance-optimizer</name>\n    <description>Optimize MATLAB code for better performance through vectorization, memory management, and profiling. Use when user requests optimization, mentions slow code, performance issues, speed improvements, or asks to make code faster or more efficient.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-performance-optimizer/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-test-creator</name>\n    <description>Create comprehensive MATLAB unit tests using the MATLAB Testing Framework. Use when generating test files, test cases, unit tests, or when the user requests testing for MATLAB code, functions, or classes.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-test-creator/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-test-execution</name>\n    <description>Run MATLAB tests, analyze results, collect code coverage, and set up CI/CD pipelines. Use when executing tests, filtering test suites, debugging test failures, generating coverage reports, or configuring buildtool and CI systems for MATLAB projects.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-test-execution/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>matlab-uihtml-app-builder</name>\n    <description>Build interactive web applications using HTML/JavaScript interfaces with MATLAB computational backends via the uihtml component. Use when creating HTML-based MATLAB apps, JavaScript MATLAB interfaces, web UIs with MATLAB, interactive MATLAB GUIs, or when user mentions uihtml, HTML, JavaScript, web apps, or web interfaces.</description>\n    <location>/Users/_iggnat_/.agents/skills/matlab-uihtml-app-builder/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>pptx</name>\n    <description>Use this skill any time a .pptx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates, layouts, speaker notes, or comments. Trigger whenever the user mentions &quot;deck,&quot; &quot;slides,&quot; &quot;presentation,&quot; or references a .pptx filename, regardless of what they plan to do with the content afterward. If a .pptx file needs to be opened, created, or touched, use this skill.</description>\n    <location>/Users/_iggnat_/.agents/skills/pptx/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>\n\n<cwd>\n/Users/_iggnat_/Documents/GitHub/harness-lab/testbed\n</cwd>",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "read",
+      "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "offset",
+          "limit"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to read (relative or absolute)"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Line number to start reading from (1-indexed)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Maximum number of lines to read"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "bash",
+      "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "command",
+          "timeout"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Shell command to execute"
+          },
+          "timeout": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Timeout in seconds (optional, no default timeout)"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit",
+      "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "edits"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to edit (relative or absolute)"
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "oldText",
+                "newText"
+              ],
+              "properties": {
+                "oldText": {
+                  "type": "string",
+                  "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                },
+                "newText": {
+                  "type": "string",
+                  "description": "Replacement text for this targeted edit."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "write",
+      "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+      "eager_input_streaming": true,
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the file to write (relative or absolute)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Content to write to the file"
+          }
+        },
+        "additionalProperties": false
+      },
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "name": "__pi_deferred_placeholder__",
+      "description": "Reserved placeholder. Never available. Never call this.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "defer_loading": true
+    }
+  ],
+  "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+      "prefix_mismatch_behavior": "drop_block"
+    }
+  },
+  "output_config": {
+    "effort": "low"
+  }
+}
+
+[200] {"accept-encoding":"gzip, identity","anthropic-organization-id":"<redacted>","anthropic-ratelimit-input-tokens-limit":"2000000","anthropic-ratelimit-input-tokens-remaining":"1998000","anthropic-ratelimit-input-tokens-reset":"2026-12-03T17:47:05Z","anthropic-ratelimit-output-tokens-limit":"400000","anthropic-ratelimit-output-tokens-remaining":"400000","anthropic-ratelimit-output-tokens-reset":"2026-12-03T17:47:05Z","anthropic-ratelimit-requests-limit":"4000","anthropic-ratelimit-requests-remaining":"3999","anthropic-ratelimit-requests-reset":"2026-12-03T17:47:05Z","anthropic-ratelimit-tokens-limit":"2400000","anthropic-ratelimit-tokens-remaining":"2398000","anthropic-ratelimit-tokens-reset":"2026-12-03T17:47:05Z","anthropic-workspace-id":"wrkspc_01WXUGeYmwmqmoLXzjXcTueP","cache-control":"no-cache","cf-cache-status":"DYNAMIC","cf-ray":"a64464fbfa5a8069-AMS","connection":"keep-alive","content-encoding":"gzip","content-security-policy":"default-src 'none'; frame-ancestors 'none'","content-type":"text/event-stream; charset=utf-8","date":"Thu, 03 Dec 2026 17:47:05 GMT","request-id":"req_011ChfDDNgg2Dh5xT5J7dWmT","server":"cloudflare","server-timing":"x-originResponse;dur=155","strict-transport-security":"max-age=31536000; includeSubDomains; preload","traceresponse":"00-f3c6ab7dee450a27d2f681fa04da0f4f-93bb9261dca2809b-01","transfer-encoding":"chunked","vary":"Accept-Encoding","x-robots-tag":"none"}
+

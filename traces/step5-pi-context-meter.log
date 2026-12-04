@@ -1,0 +1,23 @@
+call 1: system 7143 chars | tools 6 defs, 5337 chars | messages 2, 301 chars | Pi estimate 3071 tokens
+   tool codemode: 647 chars, sent to the model
+call 2: system 7143 chars | tools 6 defs, 5337 chars | messages 5, 2726 chars | Pi estimate 5200 tokens
+   tool mcp__codegraph__find_callers: 20707 chars, inside a script, not sent to the model
+   tool codemode: 40273 chars, sent to the model
+call 3: system 7143 chars | tools 6 defs, 5337 chars | messages 8, 44383 chars | Pi estimate 15463 tokens
+   tool mcp__codegraph__find_callers: 20707 chars, inside a script, not sent to the model
+   tool codemode: 1008 chars, sent to the model, NEEDLE
+call 4: system 7143 chars | tools 6 defs, 5337 chars | messages 11, 48112 chars | Pi estimate 25842 tokens
+   tool mcp__codegraph__find_callers: 20707 chars, inside a script, not sent to the model
+   tool codemode: 114 chars, sent to the model, NEEDLE
+call 5: system 7143 chars | tools 6 defs, 5337 chars | messages 14, 49937 chars | Pi estimate 26290 tokens
+   tool mcp__codegraph__find_callers: 41 chars, inside a script, not sent to the model
+   tool codemode: 88 chars, sent to the model
+call 6: system 7143 chars | tools 6 defs, 5337 chars | messages 17, 50515 chars | Pi estimate 26450 tokens
+   tool bash: 4 chars, sent to the model
+call 7: system 7143 chars | tools 6 defs, 5337 chars | messages 20, 51041 chars | Pi estimate 26628 tokens
+   tool bash: 641 chars, sent to the model
+call 8: system 7143 chars | tools 6 defs, 5337 chars | messages 23, 53190 chars | Pi estimate 26940 tokens
+   tool bash: 199 chars, sent to the model
+call 9: system 7143 chars | tools 6 defs, 5337 chars | messages 26, 53934 chars | Pi estimate 27432 tokens
+   tool bash: 7 chars, sent to the model
+call 10: system 7143 chars | tools 6 defs, 5337 chars | messages 29, 55593 chars | Pi estimate 27685 tokens
