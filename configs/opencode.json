@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "codegraph": {
+        "type": "local",
+        "command": ["node", "/ABSOLUTE/PATH/TO/harness-lab/mcp/code-graph-server.mjs"]
+      }
+    }
+  }
+}

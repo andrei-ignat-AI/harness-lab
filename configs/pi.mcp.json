@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "codegraph": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/harness-lab/mcp/code-graph-server.mjs"]
+    }
+  }
+}
